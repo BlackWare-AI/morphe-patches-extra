@@ -117,6 +117,7 @@ public final class MusicGlassMiniplayer {
     static boolean lightTint;
     static boolean albumTint;
     private static boolean spinningArtwork;
+    private static boolean controlsShown;
     private static boolean progressBarShown;
     private static int cornerRadius;
     private static int artworkPadding;
@@ -153,6 +154,7 @@ public final class MusicGlassMiniplayer {
     private static final Map<TextView, int[]> textStates = new WeakHashMap<>();
     private static WeakReference<View> clippedTimeBar = new WeakReference<>(null);
     private static final Map<View, Boolean> movedArtworks = new WeakHashMap<>();
+    private static final Map<View, Integer> controlVisibilities = new WeakHashMap<>();
 
     /**
      * How far the miniplayer is moved down to the merged navigation bar, 0 if it is not merged.
@@ -200,6 +202,7 @@ public final class MusicGlassMiniplayer {
         lightTint = Settings.MINIPLAYER_GLASS_LIGHT.get();
         albumTint = Settings.MINIPLAYER_GLASS_ALBUM_TINT.get();
         spinningArtwork = Settings.MINIPLAYER_GLASS_SPINNING_ARTWORK.get();
+        controlsShown = Settings.MINIPLAYER_GLASS_SHOW_CONTROLS.get();
         progressBarShown = !Settings.MINIPLAYER_GLASS_HIDE_PROGRESS_BAR.get();
         cornerRadius = Dim.dp(SeekBarPreference.clampToRange(Settings.MINIPLAYER_GLASS_CORNER_RADIUS));
         artworkPadding = Dim.dp(SeekBarPreference.clampToRange(Settings.MINIPLAYER_GLASS_ARTWORK_PADDING));
@@ -574,6 +577,15 @@ public final class MusicGlassMiniplayer {
     private static void style(View miniplayer, @Nullable View playerPage) {
         styled = true;
         hideScrim(miniplayer);
+
+        for (int id : BUTTONS) {
+            View button = id == 0 ? null : miniplayer.findViewById(id);
+            if (button == null) continue;
+            if (!controlVisibilities.containsKey(button)) {
+                controlVisibilities.put(button, button.getVisibility());
+            }
+            button.setVisibility(controlsShown ? controlVisibilities.get(button) : View.GONE);
+        }
 
         final boolean merged = isMergedDockActive();
         final int height = miniplayer.getHeight();
@@ -995,6 +1007,11 @@ public final class MusicGlassMiniplayer {
         textStates.clear();
 
         updateSpinning();
+
+        for (Map.Entry<View, Integer> entry : controlVisibilities.entrySet()) {
+            entry.getKey().setVisibility(entry.getValue());
+        }
+        controlVisibilities.clear();
 
         View miniplayer = currentMiniplayer.get();
         if (miniplayer != null) {
