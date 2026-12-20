@@ -459,7 +459,7 @@ public final class MusicGlassNavigationBar {
                 parent = view.getParent();
             }
             ViewGroup tabs = pivotBar == null ? null : getTabs(pivotBar);
-            for (View view = icon; view != null && view.getParent() instanceof ViewParent; ) {
+            for (View view = icon; view != null; ) {
                 if (view.getParent() == tabs) {
                     selectedButton = new WeakReference<>(view);
                     return;
