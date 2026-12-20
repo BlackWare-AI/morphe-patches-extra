@@ -530,6 +530,8 @@ Müzik videosu izlemek için çapraz geçişi duraklatmak bazı videoların siya
   <string name="morphe_music_miniplayer_glass_album_tint_summary">Cam mini oynatıcıyı, çalan şarkının albüm kapağı rengiyle renklendirir</string>
   <string name="morphe_music_miniplayer_glass_spinning_artwork_title">Dönen kapak resmi</string>
   <string name="morphe_music_miniplayer_glass_spinning_artwork_summary">Cam mini oynatıcının kapak resmini yuvarlak yapar ve bir şarkı çalarken bir plak gibi döndürür</string>
+  <string name="morphe_music_miniplayer_glass_show_controls_title">Oynatma kontrollerini göster</string>
+  <string name="morphe_music_miniplayer_glass_show_controls_summary">Oynatmayı veya bildirim kontrollerini etkilemeden cam mini oynatıcıdaki önceki, oynat/duraklat ve sonraki düğmelerini gösterir veya gizler</string>
   <string name="morphe_music_miniplayer_glass_hide_progress_bar_title">İlerleme çubuğunu gizle</string>
   <string name="morphe_music_miniplayer_glass_hide_progress_bar_summary">Cam mini oynatıcının altındaki ilerleme çubuğunu gizler</string>
   <!-- Labels of the preview, shown before the navigation bar was seen. Use the same localized wording YouTube Music displays for the tabs. -->
