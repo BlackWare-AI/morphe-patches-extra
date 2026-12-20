@@ -174,6 +174,7 @@ val navigationBarPatch = patch(
                 summary = true
             ),
             SwitchPreference("morphe_music_miniplayer_glass_spinning_artwork", summary = true),
+            SwitchPreference("morphe_music_miniplayer_glass_show_controls", summary = true),
             SwitchPreference("morphe_music_miniplayer_glass_hide_progress_bar", summary = true),
         )
 
