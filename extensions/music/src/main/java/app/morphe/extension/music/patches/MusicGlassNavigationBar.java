@@ -417,9 +417,16 @@ public final class MusicGlassNavigationBar {
         if (!ENABLED && !MusicGlassMiniplayer.ENABLED) return;
 
         try {
-            if (tabView.getParent() instanceof ViewGroup tabs
-                    && tabs.getParent() instanceof ViewGroup pivotBar
-                    && pivotBar.getId() == PIVOT_BAR) {
+            ViewParent parent = tabView.getParent();
+            ViewGroup pivotBar = null;
+            while (parent instanceof View view) {
+                if (view.getId() == PIVOT_BAR && view instanceof ViewGroup group) {
+                    pivotBar = group;
+                    break;
+                }
+                parent = view.getParent();
+            }
+            if (pivotBar != null) {
                 if (ENABLED) {
                     apply(pivotBar);
                 }
@@ -442,11 +449,23 @@ public final class MusicGlassNavigationBar {
         if (!ENABLED || !selected) return;
 
         try {
-            for (View view = icon; view.getParent() instanceof View parent; view = parent) {
-                if (parent.getParent() instanceof View bar && bar.getId() == PIVOT_BAR) {
+            ViewParent parent = icon.getParent();
+            ViewGroup pivotBar = null;
+            while (parent instanceof View view) {
+                if (view.getId() == PIVOT_BAR && view instanceof ViewGroup group) {
+                    pivotBar = group;
+                    break;
+                }
+                parent = view.getParent();
+            }
+            ViewGroup tabs = pivotBar == null ? null : getTabs(pivotBar);
+            for (View view = icon; view != null; ) {
+                if (view.getParent() == tabs) {
                     selectedButton = new WeakReference<>(view);
                     return;
                 }
+                ViewParent viewParent = view.getParent();
+                view = viewParent instanceof View parentView ? parentView : null;
             }
         } catch (Exception ex) {
             Logger.printException(() -> "navigationButtonIconSet failure", ex);
@@ -763,7 +782,17 @@ public final class MusicGlassNavigationBar {
      */
     @Nullable
     private static ViewGroup getTabs(ViewGroup pivotBar) {
-        return pivotBar.getChildCount() > 0 && pivotBar.getChildAt(0) instanceof ViewGroup tabs ? tabs : null;
+        if (pivotBar.getChildCount() == 0 || !(pivotBar.getChildAt(0) instanceof ViewGroup tabs)) {
+            return null;
+        }
+
+        // The app normally puts the tabs directly in the pivot bar. A scrolling container may
+        // wrap the original tabs in a single-child ViewGroup; unwrap those containers without
+        // changing or reparenting the app's buttons.
+        while (tabs.getChildCount() == 1 && tabs.getChildAt(0) instanceof ViewGroup child) {
+            tabs = child;
+        }
+        return tabs;
     }
 
     /**
@@ -981,7 +1010,8 @@ public final class MusicGlassNavigationBar {
                         // The height of the bar follows from its padding.
                         final int buttonsHeight = tabs.getHeight();
                         final int contentHeight = buttons.contentHeight();
-                        final int contentTop = laidOutButton.getTop() + buttons.contentTop;
+                        final int contentTop = GlassNavigationBarLayout.getTopIn(tabs, pivotBar)
+                                + GlassNavigationBarLayout.getTopIn(laidOutButton, tabs) + buttons.contentTop;
                         final int capsuleHeight = GlassNavigationBarLayout.getCapsuleHeight(
                                 buttonsHeight, contentHeight, heightPercent);
                         final int capsuleTopInButtons = contentTop - (capsuleHeight - contentHeight) / 2;
@@ -1002,8 +1032,9 @@ public final class MusicGlassNavigationBar {
                                 ? (pivotBar.getWidth() - GlassNavigationBarLayout.getMaxCapsuleWidth(
                                         layoutWidth, widthPercent, MARGIN_HORIZONTAL)) / 2
                                 : horizontalPadding;
-                        final int capsuleLeft = tabs.getLeft() + capsuleHorizontalPadding;
-                        final int capsuleRight = tabs.getRight() - capsuleHorizontalPadding;
+                        final int tabsLeft = Math.round(GlassNavigationBarLayout.getLeftIn(tabs, pivotBar));
+                        final int capsuleLeft = tabsLeft + capsuleHorizontalPadding;
+                        final int capsuleRight = tabsLeft + tabs.getWidth() - capsuleHorizontalPadding;
                         capsuleHost.set(capsuleLeft, capsuleTop, capsuleRight, capsuleBottom);
                         mergedNavCapsuleInBar.set(capsuleLeft, capsuleTop, capsuleRight, capsuleBottom);
 
